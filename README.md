@@ -2,6 +2,8 @@
 
 ¿Qué puedes cocinar con lo que ya tienes en casa? ¿Cómo se comparan dos alimentos envasados? MesaViva reúne recetas, un catálogo con fotos y herramientas para organizar las comidas de la semana.
 
+> **Presentación ejecutiva (PDF):** Consulta [Presentacion_MesaViva.pdf](docs/Presentacion_MesaViva.pdf) (6 diapositivas) con el detalle de la **IA utilizada** (Antigravity · Gemini 4 Hydrogen), el **prompt**, la arquitectura con **contenedores Docker** (`frontend`, `app`, `db`), el consumo de la **API de Open Food Facts**, la persistencia en **PostgreSQL** y las capturas de las **interfaces implementadas**.
+
 ## Qué puedes hacer
 
 | Sección | Para qué sirve |
