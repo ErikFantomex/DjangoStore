@@ -4,6 +4,22 @@
 
 > **Presentación ejecutiva (PDF):** Consulta [Presentacion_MesaViva.pdf](docs/Presentacion_MesaViva.pdf) (6 diapositivas) con el detalle de la **IA utilizada** (Antigravity · Gemini 4 Hydrogen), el **prompt**, la arquitectura con **contenedores Docker** (`frontend`, `app`, `db`), el consumo de la **API de Open Food Facts**, la persistencia en **PostgreSQL** y las capturas de las **interfaces implementadas**.
 
+## Arquitectura Docker e Integración del Prototipo
+
+El prototipo está completamente contenedorizado con **Docker** y orquestado mediante [docker-compose.yml](docker-compose.yml), dividiendo el sistema en tres servicios desacoplados que se comunican en red interna:
+
+| Contenedor | Imagen / Construcción | Puerto | Qué hace y dónde se integra |
+| --- | --- | --- | --- |
+| **`frontend`** | [frontend/Dockerfile](frontend/Dockerfile) (`node:20-alpine`) | `4200` | Ejecuta la aplicación **Angular 18** (`npm run start:docker`). Sirve el catálogo de 118 alimentos, el comparador nutricional y el recomendador de recetas, y redirige las llamadas `/api` hacia el contenedor `app` mediante [proxy.docker.conf.json](frontend/proxy.docker.conf.json). |
+| **`app`** | [Dockerfile](Dockerfile) (`python:3.10.4-alpine3.16`) | `8000` | Ejecuta **Django 4.1 + Django REST Framework**. Al arrancar corre `wait_for_db` y `migrate`, expone la API REST (`/api/food/`, `/api/recipe/`, `/api/user/`, Swagger en `/api/docs/`) y consulta por HTTPS la **API de Open Food Facts** usando `OPEN_FOOD_FACTS_USER_AGENT`. |
+| **`db`** | `postgres:alpine3.18` | Interno (`5432`) | Base de datos **PostgreSQL** con verificación de salud (`pg_isready`). Conserva usuarios, recetas y productos importados en el volumen persistente `dev-db-data` para que los datos sobrevivan a reinicios. |
+
+### Cómo se integra el flujo completo
+
+1. **Interfaz → Proxy Docker (`frontend` → `app`):** El usuario explora el catálogo en Angular (`localhost:4200`) y pulsa **Agregar a la comparación**; la petición viaja por el proxy `/api` al contenedor Django (`app:8000`) autenticada con token (`/api/user/token/`).
+2. **Backend → API externa (`app` → Open Food Facts):** Django recibe el código de barras (`POST /api/food/products/import/`), consulta los valores nutricionales reales por 100 g en Open Food Facts y los normaliza.
+3. **Backend → Base de datos (`app` → `db`):** Django guarda o actualiza de forma idempotente el registro en la tabla `food_foodproduct` (clave única `barcode`) dentro del volumen `dev-db-data`, alimentando las gráficas y resúmenes (`/api/food/summary/`) directamente desde PostgreSQL.
+
 ## Qué puedes hacer
 
 | Sección | Para qué sirve |
